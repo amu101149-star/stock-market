@@ -1,0 +1,41 @@
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsRegressor
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.metrics import mean_squared_error, accuracy_score
+
+data = pd.read_csv("wipro.csv")
+
+X = data.iloc[:, :-1]
+y = data.iloc[:, -1]
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+knn = KNeighborsRegressor()
+rf = RandomForestRegressor()
+lr = LinearRegression()
+
+knn.fit(X_train, y_train)
+rf.fit(X_train, y_train)
+lr.fit(X_train, y_train)
+
+for model, name in [(knn, "KNN"), (rf, "Random Forest"), (lr, "Linear Regression")]:
+    pred = model.predict(X_test)
+    rmse = np.sqrt(mean_squared_error(y_test, pred))
+    accuracy = model.score(X_test, y_test)
+    print(name)
+    print("RMSE:", rmse)
+    print("Accuracy:", accuracy)
+
+best_model = max(
+    [("KNN", knn.score(X_test, y_test)),
+     ("Random Forest", rf.score(X_test, y_test)),
+     ("Linear Regression", lr.score(X_test, y_test))],
+    key=lambda x: x[1]
+)
+
+print("Best Algorithm:", best_model[0])
+
+print("The program compared different machine learning algorithms and selected the best model for predicting the Wipro stock price based on RMSE and accuracy.")
